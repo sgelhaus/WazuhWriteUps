@@ -44,6 +44,3 @@ Use the md5sum check to verify the checksum from the manager in the screenshot m
 md5sum test.txt 
 ef3095884e8daf72dc4d2ea71306caa7  test.txt
 ```
-
-Endpoint Security > Malware Detection
-On the Agent Debian 13 VM, download the EICAR test file.
