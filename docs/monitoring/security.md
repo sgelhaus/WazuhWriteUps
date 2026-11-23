@@ -1,4 +1,4 @@
-# Endpoint Security 
+# Monitoring  
 ## File Integrity Monitor  
 ### Configure 
 Configure the File Integrity Monitoring on the agent.  
@@ -11,7 +11,7 @@ Open the configuration file on this agent.
 ```
 sudo nano /var/ossec/etc/ossec.conf
 ```
-Add a direcories check under the syscheck section to monitor the test file created earlier.
+Add a directories check under the syscheck section to monitor the test file created earlier.
 ```
  <!-- File integrity monitoring -->
   <syscheck>
@@ -37,7 +37,7 @@ Update a line in this monitored file.
 echo 'Line 1' >> test.txt
 ```
 Visit the Manager and check for FIM changes.
-![FIM changes](assets/FIMConfig2.png)   
+![FIM changes](/assets/FIMConfig2.png)   
 
 Use the md5sum check to verify the checksum from the manager in the screenshot matches test.txt on the agent.  
 ```
