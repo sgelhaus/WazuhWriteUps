@@ -3,8 +3,7 @@
 
 On Wazuh Manager Ubuntu VM
 ```
-ubuntu@Ubuntu:~$ sudo /var/ossec/bin/agent_control -lc
-[sudo: authenticate] Password:       
+sudo /var/ossec/bin/agent_control -lc
 
 Wazuh agent_control. List of available agents:
    ID: 000, Name: Ubuntu (server), IP: 127.0.0.1, Active/Local
@@ -56,6 +55,8 @@ On Wazuh Manager Ubuntu VM
 Open the Wazuh dashboard.
 Choose Threat Intelligence > Threat Hunting
 Filter by Target Agent and set the time range to couple of minutes.
+
+![Login Attempt](/assets/LoginAttempt.png)   
 
 | Field | Value |
 |---|---|
