@@ -16,7 +16,7 @@ flowchart TB
 ## Procedure 
 
 Invoke the agent_control utility on the Wazuh Manager to list the currently connected agents. This is to be sure the Target agent is in the Active state.
-
+```
 /var/ossec/bin/agent_control -lc
 
 Wazuh agent_control. List of available agents:
