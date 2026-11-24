@@ -1,27 +1,41 @@
 # Login Attempt
-## Wazuh Failed Login Attempts / Brute Force Investigation 
+## Wazuh Failed Login Attempts / Brute Force Investigation  
+The objective of this lab is to demonstrate the Wazuh SIEM capabilities of monitoring and recording failed login attempts. This lab environment has three systems involved. The Wazuh Manager, Indexer, and Dashboard running from a Ubuntu VM. Second, A Wazuh Agent used as the target of these authentication attempts running from a Debian VM. Third, A Kali Linux which attempts authentication using an invalid username and password. 
 
-On Wazuh Manager Ubuntu VM
+```mermaid
+flowchart TB
+    subgraph HOST["Host Machine - VirtualBox"]
+        subgraph VB["VirtualBox"]
+            A[Ubuntu]
+            B[Debian]
+            C[Kali]
+        end
+    end
 ```
-sudo /var/ossec/bin/agent_control -lc
+
+## Procedure 
+
+Invoke the agent_control utility on the Wazuh Manager to list the currently connected agents. This is to be sure the Target agent is in the Active state.
+
+/var/ossec/bin/agent_control -lc
 
 Wazuh agent_control. List of available agents:
    ID: 000, Name: Ubuntu (server), IP: 127.0.0.1, Active/Local
    ID: 001, Name: Target, IP: any, Active
 ```
-On Target Debian VM
+On Debian Target VM, open Wazuh’s configuration file to monitor the syslog file specifically. This will allow alerts for authentication login attempts to forward from the agent to the manager. Monitor the auth.log file for changes using the format of syslog. 
 ```
-sudo nano /var/ossec/etc/ossec.conf
+nano /var/ossec/etc/ossec.conf
 <localfile>
   <log_format>syslog</log_format>
   <location>/var/log/auth.log</location>
 </localfile>
 ```
-On Target Debian VM
+Use the journalctl utility to monitor systemd logs on the target VM. Use flags to view new log entries in real time and filter results to only show those from the SSH service.
 ```
-sudo journalctl -f -u ssh
+journalctl -f -u ssh
 ```
-On Attacker Kali VM
+On the machine attempting to authenticate use the SSH protocol to attempt logins with wrong username and wrong password.
 ```
 ssh wrong@192.168.1.212   
 The authenticity of host '192.168.1.212 (192.168.1.212)' can't be established.
@@ -36,7 +50,7 @@ Permission denied, please try again.
 wrong@192.168.1.212's password: 
 wrong@192.168.1.212: Permission denied (publickey,password).
 ```
-On Target Debian VM 
+On the Target VM use the journalctl command from before to view the SSH authentication attempts from the systemd journal.
 ```
 Nov 22 17:32:00 Target sshd-session[3931]: Connection closed by invalid user wrong 192.168.1.214 port 33522 [preauth]
 Nov 22 17:32:01 Target sshd-session[3933]: Invalid user wrong from 192.168.1.214 port 37072
