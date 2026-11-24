@@ -64,11 +64,7 @@ Nov 22 17:32:03 Target sshd-session[3935]: Failed password for invalid user wron
 Nov 22 17:32:04 Target sshd-session[3935]: Failed password for invalid user wrong from 192.168.1.214 port 37074 ssh2
 Nov 22 17:32:04 Target sshd-session[3935]: Connection closed by invalid user wrong 192.168.1.214 port 37074 [preauth]
 ```
-On Wazuh Manager Ubuntu VM
-
-Open the Wazuh dashboard.
-Choose Threat Intelligence > Threat Hunting
-Filter by Target Agent and set the time range to couple of minutes.
+Open the Wazuh dashboard. Navigate to Threat Intelligence > Threat Hunting then filter by Target agent and set the time range to the past couple of minutes.
 
 ![Login Attempt](/assets/LoginAttempt.png)   
 
@@ -84,4 +80,6 @@ Filter by Target Agent and set the time range to couple of minutes.
 | timestamp | Nov 22, 2026 @ 17:32:16.033 |
 
 ### Lessons Learned
-In this hands-on lab, Wazuh was used as an SIEM application to monitor and record suspect attempts to gain authentication. This lab shows how login attempts are captured and recorded in the Wazuh SIEM. This lab also showed how details such as agent, rule, timestamps, and logs are captured and organized. Detection here is the first step. Followups should include determining if the activity was suspect, actions that lead up to this security event, and mitigation steps. 
+In this hands-on lab, Wazuh was used as a Security Information and Event Management (SIEM) tool to detect, then record suspicious authentication attempts. This lab demonstrated how login attempts originate on the agent system, are collected by the Wazuh agent, and are forwarded to the SIEM manager for analysis.
+The lab also demonstrated how details such as the agent name, rule ID, timestamps, and log entries are captured and organized in the Wazuh Manager.
+After detection, appropriate next steps would include, determining whether the activity is suspicious, investigating events leading up to the security incident, and identifying appropriate mitigation measures.
