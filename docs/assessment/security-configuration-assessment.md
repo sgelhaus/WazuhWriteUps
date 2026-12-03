@@ -16,16 +16,21 @@ Begin installing ufw on the target agent.
 ```
 sudo apt update && sudo apt install ufw
 ```
-The postinst script starts the ufw service. But it does not enable the service.
-Enable the UFW service.
+Debian's UFW package installs a systemd unit. However, installing the package does not automatically start the firewall. Enable the systemd unit to start at boot. This does not activate the firewall itself.
+
+| Command | Purpose |
+|---|---|
+| `systemctl enable ufw` | Configures UFW to start automatically at boot |
+| `systemctl is-enabled ufw` | Checks if UFW is configured to start at boot |
+| `systemctl is-active ufw` | Checks if UFW systemd service is currently running |
+| `ufw enable` | Activates ufw now + Configures UFW to start automatically when Linux boots |
+| `ufw status` | Checks firewall status is active or inactive|
+
 ```
 sudo systemctl enable ufw
 ```
 Check that ufw is enabled on the target agent.
-```
-sudo systemctl is-enabled ufw-service
-```
-Response is enabled.
+Responds with - enabled.
 ```
 systemctl is-enabled ufw.service
 enabled
@@ -40,12 +45,12 @@ Look under the SCA, checks, Conditions for the failed check. This checks for 3 c
 
 | Condition | Desired Response | Actual Response |
 |---|---|---|
-| systemctl is-active | active | active |
-| systemctl is-enabled ufw.service | enabled | enabled |
-| ufw status | active | command not found |
+| `systemctl is-enabled ufw.service` | enabled | enabled |
+| `systemctl is-active ufw` | active | active |
+| `ufw status` | active | command not found |
 
 
-Is-active and is-enabled are responding correctly. But ufw status gives.
+Is-active and is-enabled are responding correctly. But ufw status gives
 ```
 ufw status
 bash: ufw: command not found
@@ -56,12 +61,17 @@ debian@Target:~/Desktop$ ufw
 bash: ufw: command not found
 debian@Target:~/Desktop$ sudo /usr/sbin/ufw status
 Status: inactive
-debian@Target:~/Desktop$ ufw status
-bash: ufw: command not found
+```
+The regular user's PATH did not include the location of the UFW executable. Rerunning the ufw command with sudo allowed it to locate then execute ufw.
+Open firewall rule allowing incoming SSH connections to avoid accidentally locking yourself out of SSH once the firewall enables.
+```
 debian@Target:~/Desktop$ sudo ufw allow OpenSSH
 [sudo] password for debian: 
 Rules updated
 Rules updated (v6)
+```
+ufw enable activates the firewall and configures it to start automatically at boot. Allow OpenSSH here first to avoid losing remote access.
+```
 debian@Target:~/Desktop$ sudo ufw enable
 Firewall is active and enabled on system startup
 debian@Target:~/Desktop$ sudo ufw status
@@ -79,4 +89,8 @@ sudo systemctl restart wazuh-agent
 Now Wazuh dashboard shows both ufw is installed and ufw is enabled.
 ![Dashboard](/assets/SCA4.png)
 ### Lessons Learned
-This lab demonstrates how Wazuh runs security configuration assessments against individual agents. The policy used was from the Center for Internet Security (CIS) Debian Linux 13 Benchmark, an industry recognized security standard used to identify security configurations that do not match policy recommended configurations. This demonstration shows that installing and enabling a service does not always mean it is properly configured. Investigating the individual SCA conditions helped identify why the ufw command was failing. By installing, enabling, and making the ufw command accessible within the agent's execution environment, all conditions are met allowing the benchmark check to pass.
+This lab demonstrates how Wazuh runs Security Configuration Assessments (SCA) against individual agents. The policy used was the Debian Linux 13 Benchmark from the Center for Internet Security (CIS), an industry recognized security standard. This policy is used to identify security configurations that do not match recommended checks. This demonstration shows 
+ - Installing and enabling a service does not always mean it is properly configured. 
+ - A service being enabled at boot does not necessarily mean it is functionality active.
+ - Reviewing the individual failed conditions helps identify why the ufw command was failing. What resolved the targeted checks was installing UFW, enabling the firewall, and using sudo.
+ 
